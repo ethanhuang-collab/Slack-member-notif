@@ -1,0 +1,14 @@
+{
+  "name": "milestone-alerts-bot",
+  "version": "1.0.0",
+  "description": "Slack milestone alerts bot — sends DMs when member count thresholds are crossed",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1",
+    "@slack/web-api": "^7.8.0",
+    "dotenv": "^16.4.7"
+  }
+}

@@ -1,0 +1,22 @@
+name: Milestone Alerts Check
+
+on:
+  schedule:
+    - cron: '5 * * * *'  # 5 min after the hour (after slack-member-tracker writes data)
+  workflow_dispatch:
+
+jobs:
+  check-alerts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm start
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          SLACK_TOKEN: ${{ secrets.SLACK_TOKEN }}
