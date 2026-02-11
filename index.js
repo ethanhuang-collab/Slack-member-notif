@@ -49,30 +49,20 @@ async function main() {
   console.log("🔔 Milestone Alerts Check starting...");
 
   // 1. Fetch latest member count per channel
-  const { data: counts, error: countsError } = await supabase.rpc("get_latest_counts").select("*");
+  const { data: raw, error: rawError } = await supabase
+    .from("member_tracking")
+    .select("channel_name, member_count, recorded_at")
+    .order("recorded_at", { ascending: false });
 
-  let countMap = {};
+  if (rawError) {
+    console.error("❌ Failed to fetch member counts:", rawError.message);
+    process.exit(1);
+  }
 
-  if (countsError) {
-    // Fallback: raw query via the table if the RPC doesn't exist
-    const { data: raw, error: rawError } = await supabase
-      .from("member_tracking")
-      .select("channel_name, member_count, recorded_at")
-      .order("recorded_at", { ascending: false });
-
-    if (rawError) {
-      console.error("❌ Failed to fetch member counts:", rawError.message);
-      process.exit(1);
-    }
-
-    // Deduplicate — keep only the first (most recent) row per channel_name
-    for (const row of raw) {
-      if (!countMap[row.channel_name]) {
-        countMap[row.channel_name] = row.member_count;
-      }
-    }
-  } else {
-    for (const row of counts) {
+  // Deduplicate — keep only the first (most recent) row per channel_name
+  const countMap = {};
+  for (const row of raw) {
+    if (!countMap[row.channel_name]) {
       countMap[row.channel_name] = row.member_count;
     }
   }
